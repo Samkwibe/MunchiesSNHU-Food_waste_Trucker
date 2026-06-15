@@ -1,15 +1,22 @@
+/**
+ * tipRoutes.js
+ * Routes for sustainability tips.
+ */
+
 // Import the Express framework so we can make our web routes
 const express = require('express');
 // Create a new router object from Express
 const router = express.Router();
+// Import the tips controller functions
+const { getTips, createTip } = require('../controllers/tipsController');
+// Import middleware for JWT protection and role checking
+const { protect, authorize } = require('../middleware/authMiddleware');
 
-// Temporary Tip Route
-// Define a GET request route for the root path '/'
-// It takes a callback function with request (req) and response (res) objects
-router.get('/', (req, res) => {
-  // Send a simple text response back to the user
-  res.send('💡 Tips route working!');
-});
+// GET /api/tips — Anyone can read tips (public route).
+router.get('/', getTips);
 
-// Export the router so we can import it into the main server file
+// POST /api/tips — Only staff and admin can create new tips.
+router.post('/', protect, authorize('staff', 'admin'), createTip);
+
+// Export the router so we can import it into the main app file
 module.exports = router;

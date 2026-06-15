@@ -4,7 +4,10 @@ node_modules/
 *.env
 !*.env.example
 coverage/
+.DS_Store
+*.zip
 
 # Keep the before snapshot, but never archive secrets or dependencies inside it
 before-enhancement/**/node_modules/
 before-enhancement/**/.env
+.vercel

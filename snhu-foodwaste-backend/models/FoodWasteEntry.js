@@ -73,6 +73,8 @@ const FoodWasteEntrySchema = new mongoose.Schema({
 
 FoodWasteEntrySchema.index({ published: 1, createdAt: -1 });
 FoodWasteEntrySchema.index({ location: 1 });
+FoodWasteEntrySchema.index({ published: 1 });
+FoodWasteEntrySchema.index({ createdAt: -1 });
 
 // Export this schema as a Mongoose Model called 'FoodWasteEntry'
 module.exports = mongoose.model('FoodWasteEntry', FoodWasteEntrySchema);

@@ -119,6 +119,64 @@ router.get('/reports/summary', protect, authorize('staff', 'admin'), async (req,
       { $limit: 14 }
     ]);
 
+    // Total waste submitted per user
+    const byUser = await FoodWasteEntry.aggregate([
+      {
+        $group: {
+          _id: '$submittedBy',
+          totalWaste: { $sum: '$weight' },
+          entryCount: { $sum: 1 }
+        }
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'user'
+        }
+      },
+      {
+        $unwind: { path: '$user', preserveNullAndEmptyArrays: true }
+      },
+      {
+        $project: {
+          _id: 1,
+          name: '$user.name',
+          totalWaste: 1,
+          entryCount: 1
+        }
+      },
+      { $sort: { totalWaste: -1 } }
+    ]);
+
+    // Total waste per food type
+    const byFoodType = await FoodWasteEntry.aggregate([
+      {
+        $group: {
+          _id: '$foodType',
+          totalWaste: { $sum: '$weight' },
+          entryCount: { $sum: 1 }
+        }
+      },
+      { $sort: { totalWaste: -1 } }
+    ]);
+
+    // Monthly waste trend over time
+    const monthlyTrend = await FoodWasteEntry.aggregate([
+      {
+        $group: {
+          _id: {
+            $dateToString: { format: '%Y-%m', date: '$date' }
+          },
+          totalWaste: { $sum: '$weight' },
+          totalCompost: { $sum: '$compostWeight' },
+          entryCount: { $sum: 1 }
+        }
+      },
+      { $sort: { _id: 1 } }
+    ]);
+
     // If the database is totally empty, `totals` will be undefined.
     // We use fallback values of 0 here so the frontend doesn't crash when trying to display undefined numbers.
     const totalWaste = totals?.totalWaste || 0;
@@ -139,7 +197,10 @@ router.get('/reports/summary', protect, authorize('staff', 'admin'), async (req,
       averagePH: Number((totals?.averagePH || 0).toFixed(1)),
       entryCount: totals?.entryCount || 0,
       byLocation,
-      dailyTrend
+      dailyTrend,
+      byUser,
+      byFoodType,
+      monthlyTrend
     });
   } catch (err) {
     // If any of the aggregations fail, return a server error.
